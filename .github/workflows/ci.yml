@@ -1,0 +1,45 @@
+name: CI Grape - build e testes
+on:
+  push:
+    branches: [main, revisao-tecnica-mvp]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    name: Build do protótipo e testes automatizados
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build estático e validação de sintaxe
+        run: |
+          mkdir -p dist
+          cp prototipo/index.html dist/index.html
+          python -c "from pathlib import Path; h=Path('dist/index.html').read_text(); Path('/tmp/grape.js').write_text(h.split('<script>')[-1].split('</script>')[0])"
+          node --check /tmp/grape.js
+          echo "Build estático OK"
+      - name: Instalar Playwright e Chromium
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Testes unitários, integração e cobertura V8
+        run: |
+          set -o pipefail
+          python tests/test_prototipo.py | tee resultado-testes.txt
+      - name: Publicar evidências
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grape-ci
+          path: |
+            dist/index.html
+            resultado-testes.txt
