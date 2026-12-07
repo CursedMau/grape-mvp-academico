@@ -6,5 +6,139 @@
 <section id="cadastro" hidden><div class="pagehead"><div class="eyebrow">Curadoria / Cadastro</div><h2 id="cadTitle" tabindex="-1">Novo influenciador</h2><p class="muted">Registre um perfil na base centralizada da Grape.</p></div><form id="cadForm" class="panel formpanel"><div class="sectionline"><h3>Informações do perfil</h3><span class="small muted">Os campos marcados com * são obrigatórios.</span></div><div class="fieldgrid"><div class="field"><label for="nome">Nome <span class="required">*</span></label><input id="nome" required maxlength="120" placeholder="Nome público do perfil"></div><div class="field"><label for="username">Username <span class="required">*</span></label><input id="username" required maxlength="80" placeholder="@usuario" aria-describedby="usernameHint"><span class="small muted" id="usernameHint">Informe o nome de usuário da rede social.</span></div><div class="field"><label for="rede">Rede social <span class="required">*</span></label><select id="rede" required><option value="">Selecione a rede social</option><option>Instagram</option><option>TikTok</option><option>YouTube</option></select></div><div class="field"><label for="nicho">Nicho <span class="required">*</span></label><input id="nicho" required maxlength="100" placeholder="Ex.: beleza e lifestyle"></div><div class="field"><label for="localizacao">Localização (opcional)</label><input id="localizacao" maxlength="120" placeholder="Cidade e estado"></div><div class="field"><label for="seguidores">Seguidores (opcional)</label><input id="seguidores" type="number" min="0" step="1" placeholder="0"></div></div><p class="error" id="cadError" role="alert" hidden>Revise os campos obrigatórios e informe um username válido, sem espaços.</p><div class="actions"><span class="small muted">ⓘ O sistema verifica duplicidades antes de salvar.</span><div class="actionsright"><button class="btn" type="button" id="clear">Limpar formulário</button><button class="btn primary" type="submit">Salvar cadastro <span aria-hidden="true">→</span></button></div></div></form></section>
 <section id="resultado" hidden><div class="pagehead" style="max-width:760px"><div class="eyebrow">Curadoria / Resultado</div><h2 id="resTitle" tabindex="-1">Resultado do cadastro</h2><p class="muted">Confira a situação da operação e escolha o próximo passo.</p></div><div class="panel resultpanel"><div class="alert" id="alert" role="status" aria-live="polite"><div class="alerticon" id="alertIcon" aria-hidden="true">!</div><div><h3 id="alertTitle">Perfil já cadastrado</h3><p id="alertText">Este perfil já está cadastrado nesta rede social. Nenhum novo registro foi criado.</p></div></div><div class="summary"><h3>Perfil informado</h3><div class="details" id="details"></div></div><p id="guidance" class="muted small">Retorne ao formulário para revisar o username ou a rede social. Os dados preenchidos serão preservados.</p><div class="actions"><span class="small muted" id="stateLabel">Status: duplicidade identificada</span><button class="btn primary" id="back">← Voltar ao cadastro</button></div></div></section>
 <footer class="foot">GRAPE TECNOLOGIA &nbsp; • &nbsp; Demonstração acadêmica — dados fictícios, sem conexão com serviços reais.</footer></main><script>
-const $=id=>document.getElementById(id);let profiles=new Set(['instagram|marina.exemplo']);let authenticated=false,duplicate=false;const keys=['nome','username','rede','nicho','localizacao','seguidores'];function show(n){if(n!==1&&!authenticated)return;['login','cadastro','resultado'].forEach((id,i)=>$(id).hidden=i!==n-1);for(let i=1;i<=3;i++){let e=$('s'+i);e.classList.toggle('active',i===n);e.classList.toggle('done',i<n);if(i===n)e.setAttribute('aria-current','step');else e.removeAttribute('aria-current')} $('exit').hidden=$('person').hidden=n===1;window.scrollTo(0,0);if(n!==1)$(n===2?'cadTitle':'resTitle').focus({preventScroll:true})}function reset(){ $('cadForm').reset();$('cadError').hidden=true }$('toggle').onclick=()=>{let visible=$('password').type==='password';$('password').type=visible?'text':'password';$('toggle').textContent=visible?'Ocultar senha':'Mostrar senha';$('toggle').setAttribute('aria-pressed',String(visible))};$('loginForm').onsubmit=e=>{e.preventDefault();if($('email').value.toLowerCase()==='analista@grape.example'&&$('password').value==='GrapeDemo2026!'){authenticated=true;$('loginError').hidden=true;show(2)}else $('loginError').hidden=false};$('exit').onclick=()=>{authenticated=false;reset();show(1);$('loginTitle').focus()};$('clear').onclick=()=>{reset();$('nome').focus()};$('cadForm').onsubmit=e=>{e.preventDefault();if(!authenticated)return;let d=Object.fromEntries(keys.map(k=>[k,$(k).value.trim()]));let u=d.username.replace(/^@/,'').toLowerCase();if(!d.nome||!u||!d.nicho||!d.rede||!/^[a-z0-9._-]+$/.test(u)){ $('cadError').hidden=false;return} $('cadError').hidden=true;let key=d.rede.toLowerCase()+'|'+u;duplicate=profiles.has(key);if(!duplicate)profiles.add(key);$('alert').classList.toggle('success',!duplicate);$('alertIcon').textContent=duplicate?'!':'✓';$('alertTitle').textContent=duplicate?'Perfil já cadastrado':'Cadastro realizado com sucesso';$('alertText').textContent=duplicate?'Este perfil já está cadastrado nesta rede social. Nenhum novo registro foi criado.':'O perfil foi incluído na base simulada desta demonstração.';$('guidance').textContent=duplicate?'Retorne ao formulário para revisar o username ou a rede social. Os dados preenchidos serão preservados.':'Você pode iniciar um novo cadastro.';$('stateLabel').textContent=duplicate?'Status: duplicidade identificada':'Status: registro concluído';$('back').textContent=duplicate?'← Voltar ao cadastro':'Novo cadastro →';$('details').replaceChildren();for(let [label,value] of [['Nome',d.nome],['Username','@'+u],['Rede social',d.rede],['Nicho',d.nicho],['Localização',d.localizacao||'Não informada'],['Seguidores',d.seguidores?Number(d.seguidores).toLocaleString('pt-BR'):'Não informado']]){let div=document.createElement('div'),s=document.createElement('span'),b=document.createElement('strong');s.textContent=label;b.textContent=value;div.append(s,b);$('details').append(div)}show(3)};$('back').onclick=()=>{if(!duplicate)reset();show(2)};show(1);
+const $ = id => document.getElementById(id);
+const fields = ['nome', 'username', 'rede', 'nicho', 'localizacao', 'seguidores'];
+const networks = new Set(['Instagram', 'TikTok', 'YouTube']);
+const profiles = new Set(['instagram|marina.exemplo']);
+let authenticated = false;
+let duplicate = false;
+
+// Regras do protótipo independentes da apresentação.
+function normalizeUsername(value) {
+  return value.trim().replace(/^@/, '').toLowerCase();
+}
+function profileKey(network, username) {
+  return network.toLowerCase() + '|' + normalizeUsername(username);
+}
+function validateProfile(data) {
+  const username = normalizeUsername(data.username);
+  const followers = data.seguidores === '' ? null : Number(data.seguidores);
+  if (!data.nome || data.nome.length > 120) return 'Informe um nome válido (até 120 caracteres).';
+  if (!username || data.username.length > 80 || !/^[a-z0-9._-]+$/.test(username)) return 'Informe um username válido, sem espaços (até 80 caracteres).';
+  if (!networks.has(data.rede)) return 'Selecione uma rede social disponível.';
+  if (!data.nicho || data.nicho.length > 100) return 'Informe um nicho válido (até 100 caracteres).';
+  if (data.localizacao.length > 120) return 'Informe uma localização de até 120 caracteres.';
+  if (followers !== null && (!Number.isSafeInteger(followers) || followers < 0)) return 'Informe uma quantidade inteira de seguidores maior ou igual a zero.';
+  return '';
+}
+function readProfile() {
+  return Object.fromEntries(fields.map(key => [key, $(key).value.trim()]));
+}
+function registerProfile(data) {
+  const key = profileKey(data.rede, data.username);
+  if (profiles.has(key)) return false;
+  profiles.add(key);
+  return true;
+}
+
+// Apresentação e navegação.
+function show(step) {
+  if (step !== 1 && !authenticated) return;
+  ['login', 'cadastro', 'resultado'].forEach((id, i) => $(id).hidden = i !== step - 1);
+  for (let i = 1; i <= 3; i++) {
+    const element = $('s' + i);
+    element.classList.toggle('active', i === step);
+    element.classList.toggle('done', i < step);
+    if (i === step) element.setAttribute('aria-current', 'step');
+    else element.removeAttribute('aria-current');
+  }
+  $('exit').hidden = $('person').hidden = step === 1;
+  window.scrollTo(0, 0);
+  if (step !== 1) $(step === 2 ? 'cadTitle' : 'resTitle').focus({preventScroll: true});
+}
+function resetForm() {
+  $('cadForm').reset();
+  $('cadError').hidden = true;
+}
+function renderSummary(data) {
+  const details = [
+    ['Nome', data.nome],
+    ['Username', '@' + normalizeUsername(data.username)],
+    ['Rede social', data.rede],
+    ['Nicho', data.nicho],
+    ['Localização', data.localizacao || 'Não informada'],
+    ['Seguidores', data.seguidores !== '' ? Number(data.seguidores).toLocaleString('pt-BR') : 'Não informado']
+  ];
+  $('details').replaceChildren();
+  for (const [label, value] of details) {
+    const row = document.createElement('div');
+    const name = document.createElement('span');
+    const content = document.createElement('strong');
+    name.textContent = label;
+    content.textContent = value;
+    row.append(name, content);
+    $('details').append(row);
+  }
+}
+function renderResult(data, isDuplicate) {
+  $('alert').classList.toggle('success', !isDuplicate);
+  $('alertIcon').textContent = isDuplicate ? '!' : '✓';
+  $('alertTitle').textContent = isDuplicate ? 'Perfil já cadastrado' : 'Cadastro realizado com sucesso';
+  $('alertText').textContent = isDuplicate ? 'Este perfil já está cadastrado nesta rede social. Nenhum novo registro foi criado.' : 'O perfil foi incluído na base simulada desta demonstração.';
+  $('guidance').textContent = isDuplicate ? 'Retorne ao formulário para revisar o username ou a rede social. Os dados preenchidos serão preservados.' : 'Você pode iniciar um novo cadastro.';
+  $('stateLabel').textContent = isDuplicate ? 'Status: duplicidade identificada' : 'Status: registro concluído';
+  $('back').textContent = isDuplicate ? '← Voltar ao cadastro' : 'Novo cadastro →';
+  renderSummary(data);
+  show(3);
+}
+function setPasswordVisibility(visible) {
+  $('password').type = visible ? 'text' : 'password';
+  $('toggle').textContent = visible ? 'Ocultar senha' : 'Mostrar senha';
+  $('toggle').setAttribute('aria-pressed', String(visible));
+}
+$('toggle').onclick = () => setPasswordVisibility($('password').type === 'password');
+$('loginForm').onsubmit = event => {
+  event.preventDefault();
+  // Credenciais fictícias: não constituem autenticação real.
+  if ($('email').value.trim().toLowerCase() === 'analista@grape.example' && $('password').value === 'GrapeDemo2026!') {
+    authenticated = true;
+    $('loginError').hidden = true;
+    setPasswordVisibility(false);
+    show(2);
+  } else $('loginError').hidden = false;
+};
+$('exit').onclick = () => {
+  authenticated = false;
+  duplicate = false;
+  resetForm();
+  $('details').replaceChildren();
+  $('password').value = '';
+  setPasswordVisibility(false);
+  $('loginError').hidden = true;
+  show(1);
+  $('loginTitle').focus();
+};
+$('clear').onclick = () => {
+  resetForm();
+  $('nome').focus();
+};
+$('cadForm').onsubmit = event => {
+  event.preventDefault();
+  if (!authenticated) return;
+  const data = readProfile();
+  const error = validateProfile(data);
+  if (error) {
+    $('cadError').textContent = error;
+    $('cadError').hidden = false;
+    return;
+  }
+  $('cadError').hidden = true;
+  duplicate = !registerProfile(data);
+  renderResult(data, duplicate);
+};
+$('back').onclick = () => {
+  if (!duplicate) resetForm();
+  show(2);
+};
+show(1);
 </script></body></html>
