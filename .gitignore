@@ -1,0 +1,22 @@
+# Dependências e build
+node_modules/
+dist/
+.angular/cache/
+coverage/
+*.tsbuildinfo
+
+# Configurações locais e credenciais
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+.supabase/
+supabase/.temp/
+
+# Logs e arquivos de editor
+*.log
+.DS_Store
+Thumbs.db
+.idea/
